@@ -1,0 +1,662 @@
+<<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Русская кухня — домашние рецепты</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🍽️</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.2s, color 0.2s;
+            line-height: 1.5;
+            font-size: 17px;
+        }
+
+        .light-theme {
+            background-color: #fef7e8;
+            color: #2c221b;
+        }
+
+        .dark-theme {
+            background-color: #1e1b17;
+            color: #e0d6cc;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .slider-container {
+            max-width: 700px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid #b87c4f;
+            background-color: #d9c2a7;
+        }
+
+        .dark-theme .slider-container {
+            border-color: #6a4e2e;
+            background-color: #2f241b;
+        }
+
+        .slider-track {
+            display: flex;
+            transition: none;
+        }
+
+        .slider-track img {
+            min-width: 100%;
+            height: 360px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(80, 50, 30, 0.75);
+            color: #fff;
+            border: none;
+            font-size: 24px;
+            padding: 8px 14px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: bold;
+        }
+
+        .slider-btn:hover {
+            background: rgba(60, 40, 20, 0.95);
+        }
+
+        .slider-btn.prev {
+            left: 8px;
+        }
+
+        .slider-btn.next {
+            right: 8px;
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 5;
+        }
+
+        .slider-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(230, 220, 200, 0.7);
+            cursor: pointer;
+            border: 1px solid #8b5a2b;
+        }
+
+        .slider-dot.active {
+            background: #b35f1a;
+            border-color: #fff;
+        }
+
+        .dark-theme .slider-dot {
+            background: #55412e;
+            border-color: #ab8a5a;
+        }
+
+        .dark-theme .slider-dot.active {
+            background: #e09d4a;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 15px 8px;
+        }
+
+        header h1 {
+            font-family: inherit;
+            font-size: 42px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #9b4b2c;
+        }
+
+        .dark-theme header h1 {
+            color: #e2b87a;
+        }
+
+        .top-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+            padding: 0;
+        }
+
+        nav ul li a {
+            padding: 8px 18px;
+            border: 1px solid #b36b3a;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 16px;
+            background-color: rgba(170, 100, 50, 0.08);
+            color: #67401c;
+        }
+
+        .dark-theme nav ul li a {
+            border-color: #b88b4f;
+            background-color: rgba(180, 130, 70, 0.1);
+            color: #f0ce9c;
+        }
+
+        nav ul li a:hover {
+            background-color: #aa6a3a;
+            color: #fff;
+        }
+
+        .dark-theme nav ul li a:hover {
+            background-color: #c68b46;
+            color: #1e1a14;
+        }
+
+        button {
+            padding: 8px 20px;
+            border: 1px solid #884d26;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            background: transparent;
+        }
+
+        button:hover {
+            background: #b26b38;
+            color: white;
+        }
+
+        #theme-toggle {
+            background: #7a4a28;
+            color: #f5ede0;
+            border: none;
+        }
+
+        .dark-theme #theme-toggle {
+            background: #b58244;
+            color: #1f1b15;
+        }
+
+        .page {
+            display: none;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .intro-text {
+            max-width: 650px;
+            margin: 10px auto 25px;
+            font-size: 18px;
+            background: rgba(235, 220, 200, 0.5);
+            padding: 18px 22px;
+            border-radius: 16px;
+            border: 1px solid #ccaa83;
+        }
+
+        .dark-theme .intro-text {
+            background: #2d241c;
+            border-color: #7a5c3e;
+        }
+
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 28px;
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 12px;
+        }
+
+        .recipe-card {
+            background: #fff5ea;
+            border: 1px solid #c2976b;
+            border-radius: 16px;
+            text-align: left;
+            overflow: hidden;
+        }
+
+        .dark-theme .recipe-card {
+            background: #2c241c;
+            border-color: #7c5e40;
+        }
+        
+        .recipe-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid #e0c8ac;
+        }
+        .dark-theme .recipe-image {
+            border-bottom-color: #5e4a34;
+        }
+
+        .recipe-info {
+            padding: 18px 22px;
+            color: #2f241b;
+        }
+
+        .dark-theme .recipe-info {
+            color: #eedbc8;
+        }
+
+        .recipe-info h3 {
+            font-family: inherit;
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #a3542c;
+            border-bottom: 1px solid #dbbd9a;
+            display: inline-block;
+            padding-bottom: 4px;
+        }
+
+        .dark-theme .recipe-info h3 {
+            color: #f1c38b;
+            border-bottom-color: #9b7a58;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #b45f34;
+            margin: 8px 0 12px;
+        }
+
+        .dark-theme .subtitle {
+            color: #e2b579;
+        }
+
+        .recipe-info ul {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 10px;
+        }
+
+        .recipe-info ul li {
+            padding: 5px 0;
+            font-size: 15px;
+            position: relative;
+            padding-left: 22px;
+        }
+
+        .recipe-info ul li::before {
+            content: "•";
+            color: #b95927;
+            font-weight: bold;
+            position: absolute;
+            left: 5px;
+            font-size: 16px;
+        }
+
+        .dark-theme .recipe-info ul li::before {
+            color: #f3bc73;
+        }
+
+        .steps {
+            margin-top: 14px;
+            font-size: 15px;
+            background: #faf0e2;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border-left: 4px solid #b15f2e;
+        }
+
+        .dark-theme .steps {
+            background: #34281e;
+            border-left-color: #e6a257;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 32px;
+            }
+            .slider-track img {
+                height: 220px;
+            }
+            .recipes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="light-theme">
+
+    <div class="page active" id="page-main">
+        <header>
+            <h1>Русская кухня</h1>
+            <div class="top-panel">
+                <button id="theme-toggle">Тёмная тема</button>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" data-page="main">Главная</a></li>
+                    <li><a href="#" data-page="soups">Супы</a></li>
+                    <li><a href="#" data-page="baking">Выпечка</a></li>
+                    <li><a href="#" data-page="desserts">Десерты</a></li>
+                </ul>
+            </nav>
+            <div class="slider-container">
+                <div class="slider-track" id="mainSlider">
+                    <img src="https://www.koolinar.ru/all_image/article/5/5207/article-72438280-8367-41d1-b03b-5125454e000d_large.jpg" alt="Русское блюдо 1">
+                    <img src="https://avatars.mds.yandex.net/i?id=0a13a6df7c9ef3f1eb768907d430a998da8f06d9-4936279-images-thumbs&n=13" alt="Русское блюдо 2">
+                    <img src="https://avatars.mds.yandex.net/i?id=eeae7c95a771c39b13f08c4bfe6d630ce0f4ab72-7646163-images-thumbs&n=13" alt="Русское блюдо 3">
+                    <img src="https://images.news.ru/2025/11/13/hY4GvHXgAtw40gwHIV4s79ozZygmsNQYibCvrbbi_780.png" alt="Русское блюдо 4">
+                    <img src="https://img.povar.ru/mobile/ff/bd/3b/dd/okroshka_na_sivorotke_i_smetane_s_kolbasoi-818706.JPG" alt="Русское блюдо 5">
+                </div>
+                <button class="slider-btn prev" id="sliderPrev">◀</button>
+                <button class="slider-btn next" id="sliderNext">▶</button>
+                <div class="slider-dots" id="mainDots"></div>
+            </div>
+        </header>
+        <main>
+            <div class="intro-text">
+                <p>Добро пожаловать на сайт <strong>«Русская кухня»</strong>!<br>
+                Только проверенная классика: сытные супы, ароматная выпечка и домашние десерты.</p>
+                <p>Борщ, уха, сырники, блины, расстегаи — всё как у бабушки.</p>
+            </div>
+        </main>
+    </div>
+
+    <div class="page" id="page-soups">
+        <header>
+            <h1>Супы</h1>
+            <nav>
+                <ul>
+                    <li><a href="#" data-page="main">Главная</a></li>
+                    <li><a href="#" data-page="soups">Супы</a></li>
+                    <li><a href="#" data-page="baking">Выпечка</a></li>
+                    <li><a href="#" data-page="desserts">Десерты</a></li>
+                </ul>
+            </nav>
+        </header>
+        <div class="recipes-grid">
+            <div class="recipe-card">
+                <img class="recipe-image" src="https://www.koolinar.ru/all_image/article/5/5207/article-72438280-8367-41d1-b03b-5125454e000d_large.jpg" alt="Фото борща">
+                <div class="recipe-info">
+                    <h3>Борщ</h3>
+                    <p class="subtitle"> 1 ч 30 мин • 6 порций</p>
+                    <p><strong>Продукты:</strong></p>
+                    <ul>
+                        <li>Свёкла — 2 шт.</li><li>Капуста — 300 г</li><li>Картофель — 3 шт.</li>
+                        <li>Морковь, лук — по 1</li><li>Томатная паста — 2 ст. л.</li><li>Говядина на кости — 400 г</li>
+                    </ul>
+                    <div class="steps">Сварить бульон с мясом (около часа). Свёклу потушить с томатной пастой. Добавить картофель, капусту, зажарку и свёклу. Варить ещё 20 мин. Подавать со сметаной.</div>
+                </div>
+            </div>
+            <!-- Уха -->
+            <div class="recipe-card">
+                <img class="recipe-image" src="https://www.ecosever.ru/image/preview/article/1/2/3/54123_w.jpeg" alt="Фото ухи" onerror="this.style.display='none'">
+                <div class="recipe-info">
+                    <h3>Уха</h3>
+                    <p class="subtitle"> 40 мин • 4 порции</p>
+                    <p><strong>Продукты:</strong></p>
+                    <ul>
+                        <li>Рыба (судак/щука) — 500 г</li><li>Картофель — 3 шт.</li>
+                        <li>Морковь — 1 шт.</li><li>Лук — 1 шт.</li><li>Лавр, перец</li><li>Водка — 1 ст. л.</li>
+                    </ul>
+                    <div class="steps">В кипяток закинуть картофель и морковь. Через 10 мин — рыбу и специи. Варить 15 мин. Влить водку, настоять под крышкой. Посыпать укропом.</div>
+                </div>
+            </div>
+            <!-- Грибной суп -->
+            <div class="recipe-card">
+                <img class="recipe-image" src="https://images.gastronom.ru/kPNOg_GOKrJF9e0M1b7isEkt3-b-Eb96kHFs9Z8R2Ro/pr:recipe-cover-image/g:ce/rs:auto:0:0:0/L2Ntcy9hbGwtaW1hZ2VzLzZlM2E2NzgxLWIxYzMtNGM1OC04MmZhLWJiZTRjZDgwNDE0YS5qcGc.webp" alt="Фото грибного супа" onerror="this.style.display='none'">
+                <div class="recipe-info">
+                    <h3>Грибной суп</h3>
+                    <p class="subtitle"> 35 мин • 4 порции</p>
+                    <p><strong>Продукты:</strong></p>
+                    <ul>
+                        <li>Шампиньоны — 400 г</li><li>Картофель — 3 шт.</li>
+                        <li>Лук, морковь — по 1</li><li>Сливки 20% — 100 мл</li><li>Сливочное масло — 30 г</li>
+                    </ul>
+                    <div class="steps">Грибы обжарить на масле. Отдельно лук с морковью. Картофель отварить, добавить грибы и зажарку. Влить сливки, довести до кипения. Подавать с зеленью.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="page" id="page-baking">
+        <header>
+            <h1>Выпечка</h1>
+            <nav>
+                <ul>
+                    <li><a href="#" data-page="main">Главная</a></li>
+                    <li><a href="#" data-page="soups">Супы</a></li>
+                    <li><a href="#" data-page="baking">Выпечка</a></li>
+                    <li><a href="#" data-page="desserts">Десерты</a></li>
+                </ul>
+            </nav>
+        </header>
+        <div class="recipes-grid">
+            <div class="recipe-card">
+                <img class="recipe-image" src="https://s3.coolclever.tech/upload/cool_admin/recipe/prev-yu-65bb78c734eeb359633758.jpg" alt="Фото пирожков с капустой" onerror="this.style.display='none'">
+                <div class="recipe-info">
+                    <h3>Пирожки с капустой</h3>
+                    <p class="subtitle"> 2 часа • 12 шт.</p>
+                    <p><strong>Продукты:</strong></p>
+                    <ul>
+                        <li>Мука — 500 г</li><li>Дрожжи — 10 г</li><li>Молоко — 250 мл</li>
+                        <li>Капуста — 500 г</li><li>Яйцо — 2 шт.</li><li>Сливочное масло — 50 г</li>
+                    </ul>
+                    <div class="steps">Замесить дрожжевое тесто, дать подняться час. Капусту потушить с маслом. Слепить пирожки, смазать яйцом. Выпекать при 180°C 25 минут.</div>
+                </div>
+            </div>
+            <div class="recipe-card">
+                <img class="recipe-image" src="https://cdn.nur.kz/images/1200x675/1b424e273296df67.jpeg?version=1" alt="Фото курника" onerror="this.style.display='none'">
+                <div class="recipe-info">
+                    <h3>Курник</h3>
+                    <p class="subtitle"> 1,5 часа • 8 порций</p>
+                    <p><strong>Продукты:</strong></p>
+                    <ul>
+                        <li>Слоёное тесто — 500 г</li><li>Куриное филе — 400 г</li><li>Рис — 100 г</li>
+                        <li>Яйцо — 3 шт.</li><li>Лук — 2 шт.</li><li>Сметана — 3 ст. л.</li>
+                    </ul>
+                    <div class="steps">Отварить курицу, рис и 2 яйца. Нарезать, смешать с луком и сметаной. Выложить на тесто, накрыть вторым пластом. Смазать яйцом, выпекать 35 мин при 190°C.</div>
+                </div>
+            </div>
+            <div class="recipe-card">
+                <img class="recipe-image" src="https://img.povar.ru/mobile/6d/a0/61/a1/rasstegai_s_semgoi-803884.JPG" alt="Фото расстегая">
+                <div class="recipe-info">
+                    <h3>Расстегай с рыбой</h3>
+                    <p class="subtitle"> 1 ч 20 мин • 8 шт.</p>
+                    <p><strong>Продукты:</strong></p>
+                    <ul>
+                        <li>Дрожжевое тесто — 500 г</li><li>Филе лосося — 300 г</li><li>Рис — 80 г</li>
+                        <li>Лук — 1 шт.</li><li>Сливочное масло — 40 г</li>
+                    </ul>
+                    <div class="steps">Отварить рис, смешать с кусочками рыбы и луком. Разложить на лепёшки, защипнуть края (середина открыта). Выпекать 25 мин при 200°C.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="page" id="page-desserts">
+        <header>
+            <h1>Десерты</h1>
+            <nav>
+                <ul>
+                    <li><a href="#" data-page="main">Главная</a></li>
+                    <li><a href="#" data-page="soups">Супы</a></li>
+                    <li><a href="#" data-page="baking">Выпечка</a></li>
+                    <li><a href="#" data-page="desserts">Десерты</a></li>
+                </ul>
+            </nav>
+        </header>
+        <div class="recipes-grid">
+            <div class="recipe-card">
+                <img class="recipe-image" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgyixNC3S4F769EaQGh8XjGjOKNsgFwSlilA&s" alt="Фото сырников" onerror="this.style.display='none'">
+                <div class="recipe-info">
+                    <h3>Сырники</h3>
+                    <p class="subtitle"> 25 мин • 4 порции</p>
+                    <p><strong>Продукты:</strong></p>
+                    <ul>
+                        <li>Творог 9% — 500 г</li><li>Яйцо — 1 шт.</li><li>Сахар — 3 ст. л.</li>
+                        <li>Мука — 4 ст. л.</li><li>Ванилин — по вкусу</li><li>Масло для жарки</li>
+                    </ul>
+                    <div class="steps">Творог размять вилкой, смешать с яйцом, сахаром и мукой. Скатать шарики, приплюснуть. Жарить до золотистой корочки. Подавать со сметаной.</div>
+                </div>
+            </div>
+            <div class="recipe-card">
+                <img class="recipe-image" src="https://s0.rbk.ru/v6_top_pics/media/img/0/83/347101571237830.webp" alt="Фото блинов" onerror="this.style.display='none'">
+                <div class="recipe-info">
+                    <h3>Блины</h3>
+                    <p class="subtitle"> 30 мин • 4 порции</p>
+                    <p><strong>Продукты:</strong></p>
+                    <ul>
+                        <li>Молоко — 500 мл</li><li>Мука — 250 г</li><li>Яйцо — 2 шт.</li>
+                        <li>Сахар — 2 ст. л.</li><li>Растительное масло — 2 ст. л.</li><li>Соль — щепотка</li>
+                    </ul>
+                    <div class="steps">Взбить яйца с сахаром и солью. Добавить молоко, муку, масло. Перемешать. Жарить на раскалённой сковороде по минуте с каждой стороны.</div>
+                </div>
+            </div>
+            <div class="recipe-card">
+                <img class="recipe-image" src="https://demiand.ru/wp-content/uploads/2024/01/83.-%D0%AF%D0%91%D0%9B%D0%9E%D0%A7%D0%9D%D0%90%D0%AF-%D0%A8%D0%90%D0%A0%D0%9B%D0%9E%D0%A2%D0%9A%D0%90-scaled.jpg" alt="Фото шарлотки" onerror="this.style.display='none'">
+                <div class="recipe-info">
+                    <h3>Шарлотка</h3>
+                    <p class="subtitle"> 50 мин • 6 порций</p>
+                    <p><strong>Продукты:</strong></p>
+                    <ul>
+                        <li>Яблоки — 4 шт.</li><li>Яйцо — 3 шт.</li><li>Сахар — 150 г</li>
+                        <li>Мука — 150 г</li><li>Корица — 1 ч. л.</li>
+                    </ul>
+                    <div class="steps">Яйца взбить с сахаром в пену. Ввести муку. Яблоки нарезать, уложить в форму. Залить тестом. Выпекать при 180°C 35 минут. Посыпать пудрой.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function navigateTo(pageId) {
+            const allPages = document.querySelectorAll('.page');
+            allPages.forEach(page => page.classList.remove('active'));
+            const targetPage = document.getElementById('page-' + pageId);
+            if (targetPage) targetPage.classList.add('active');
+            window.scrollTo(0, 0);
+            if (pageId === 'main' && typeof resetSliderPosition === 'function') resetSliderPosition();
+        }
+
+        document.querySelectorAll('nav ul li a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = link.getAttribute('data-page');
+                if (page) navigateTo(page);
+            });
+        });
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const bodyEl = document.body;
+        const savedTheme = localStorage.getItem('simple_theme');
+        if (savedTheme === 'dark') {
+            bodyEl.classList.remove('light-theme');
+            bodyEl.classList.add('dark-theme');
+            themeToggleBtn.innerHTML = 'Светлая тема';
+        } else {
+            bodyEl.classList.add('light-theme');
+            themeToggleBtn.innerHTML = 'Тёмная тема';
+        }
+        themeToggleBtn.addEventListener('click', () => {
+            if (bodyEl.classList.contains('light-theme')) {
+                bodyEl.classList.remove('light-theme');
+                bodyEl.classList.add('dark-theme');
+                localStorage.setItem('simple_theme', 'dark');
+                themeToggleBtn.innerHTML = 'Светлая тема';
+            } else {
+                bodyEl.classList.remove('dark-theme');
+                bodyEl.classList.add('light-theme');
+                localStorage.setItem('simple_theme', 'light');
+                themeToggleBtn.innerHTML = 'Тёмная тема';
+            }
+        });
+        const sliderTrack = document.getElementById('mainSlider');
+        const slides = sliderTrack ? Array.from(sliderTrack.children) : [];
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        const prevBtn = document.getElementById('sliderPrev');
+        const nextBtn = document.getElementById('sliderNext');
+        const dotsContainer = document.getElementById('mainDots');
+
+        function updateSliderNoAnimation() {
+            if (!sliderTrack) return;
+            sliderTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+            updateDotsActive();
+        }
+
+        function updateDotsActive() {
+            if (!dotsContainer) return;
+            const dots = dotsContainer.querySelectorAll('.slider-dot');
+            dots.forEach((dot, idx) => {
+                if (idx === currentSlide) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+        }
+
+        function goToSlide(index) {
+            if (index < 0) index = totalSlides - 1;
+            if (index >= totalSlides) index = 0;
+            currentSlide = index;
+            updateSliderNoAnimation();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+        function createDots() {
+            if (!dotsContainer) return;
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('span');
+                dot.classList.add('slider-dot');
+                if (i === currentSlide) dot.classList.add('active');
+                dot.addEventListener('click', () => goToSlide(i));
+                dotsContainer.appendChild(dot);
+            }
+        }
+        function resetSliderPosition() {
+            if (sliderTrack && totalSlides > 0) {
+                currentSlide = 0;
+                updateSliderNoAnimation();
+                updateDotsActive();
+            }
+        }
+        if (prevBtn && nextBtn && sliderTrack) {
+            prevBtn.addEventListener('click', prevSlide);
+            nextBtn.addEventListener('click', nextSlide);
+            createDots();
+            sliderTrack.style.transition = 'none';
+            updateSliderNoAnimation();
+        }
+    </script>
+</body>
+</html>
